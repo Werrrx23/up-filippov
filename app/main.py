@@ -1,7 +1,14 @@
 from fastapi import FastAPI
+from app.core.database import Base, engine
+from app.users.models import User
+from app.tasks.models import Task
+from app.auth.models import AuthSession
+
 from app.users.router import router as users_router
 from app.auth.router import router as auth_router
 from app.tasks.router import router as tasks_router
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Task Manager API")
 
