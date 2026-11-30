@@ -1,5 +1,8 @@
+from fastapi import HTTPException, status
 from pwdlib import PasswordHash
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
 from app.users.models import User
 from app.users.schemas import UserCreate
 
@@ -20,3 +23,19 @@ def create_user(db: Session, user_data: UserCreate):
     db.commit()
     db.refresh(new_user)
     return new_user
+
+
+def update_username(db: Session, user: User, new_username: str) -> User:
+    if user.username == new_username:
+        return user
+    user.username = new_username
+    try:
+        db.commit()
+        db.refresh(user)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Имя пользователя уже занято",
+        )
+    return user

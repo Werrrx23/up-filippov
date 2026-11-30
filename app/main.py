@@ -10,7 +10,7 @@ from app.tasks.router import router as tasks_router
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Task Manager API")
+app = FastAPI(title="Менеджер задач API")
 
 app.include_router(auth_router)
 app.include_router(users_router)
