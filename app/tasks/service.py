@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.tasks.models import Task
@@ -39,7 +40,15 @@ def get_user_tasks(
     if priority is not None:
         query = query.filter(Task.priority == priority)
     if search is not None:
-        query = query.filter(Task.title.contains(search))
+        escaped_search = (
+            search.lower()
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
+        query = query.filter(
+            func.lower(Task.title).like(f"%{escaped_search}%", escape="\\")
+        )
 
     total = query.count()
     items = (
