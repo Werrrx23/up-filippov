@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from app.tasks.models import Task
-from app.tasks.schemas import TaskCreate, TaskPriority, TaskStatus
+from app.tasks.schemas import TaskCreate, TaskPriority, TaskStatus, TaskUpdate
 
 
 def create_task(db: Session, user_id: int, task_data: TaskCreate) -> Task:
@@ -57,3 +57,19 @@ def get_user_task_by_id(db: Session, user_id: int, task_id: int) -> Task | None:
         .filter(Task.id == task_id, Task.user_id == user_id)
         .first()
     )
+
+
+def update_task(db: Session, task: Task, task_data: TaskUpdate) -> Task:
+    update_fields = task_data.model_dump(exclude_unset=True)
+    for field_name, value in update_fields.items():
+        setattr(task, field_name, value)
+
+    task.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+def delete_task(db: Session, task: Task) -> None:
+    db.delete(task)
+    db.commit()

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user
@@ -10,6 +10,7 @@ from app.tasks.schemas import (
     TaskPriority,
     TaskResponse,
     TaskStatus,
+    TaskUpdate,
 )
 from app.users.models import User
 
@@ -73,3 +74,35 @@ def get_task(
             detail="Задача не найдена",
         )
     return task
+
+
+@router.patch("/{task_id}", response_model=TaskResponse, status_code=status.HTTP_200_OK)
+def update_task(
+    task_data: TaskUpdate,
+    task_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    task = service.get_user_task_by_id(db=db, user_id=current_user.id, task_id=task_id)
+    if not task:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Задача не найдена",
+        )
+    return service.update_task(db=db, task=task, task_data=task_data)
+
+
+@router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_task(
+    task_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    task = service.get_user_task_by_id(db=db, user_id=current_user.id, task_id=task_id)
+    if not task:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Задача не найдена",
+        )
+    service.delete_task(db=db, task=task)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
