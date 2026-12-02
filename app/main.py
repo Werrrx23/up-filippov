@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.core.database import Base, engine
+from app.database import Base, engine
 from app.users.models import User
 from app.tasks.models import Task
 from app.auth.models import AuthSession

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import service
 from app.auth.models import AuthSession
-from app.core.database import get_db
+from app.database import get_db
 from app.users.models import User
 
 bearer_scheme = HTTPBearer(auto_error=False)

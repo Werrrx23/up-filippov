@@ -58,3 +58,7 @@ def get_active_session_by_token(db: Session, raw_token: str) -> AuthSession | No
         db.commit()
         return None
     return session
+
+def revoke_session(db: Session, session: AuthSession) -> None:
+    db.delete(session)
+    db.commit()

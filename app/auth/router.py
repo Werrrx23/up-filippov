@@ -5,7 +5,7 @@ from app.auth import service
 from app.auth.dependencies import get_current_session
 from app.auth.models import AuthSession
 from app.auth.schemas import LoginRequest, TokenResponse
-from app.core.database import get_db
+from app.database import get_db
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
@@ -20,9 +20,12 @@ def login(
 ):
     user = service.authenticate_user(db, login_data.username, login_data.password)
     if not user:
+       user = service.authenticate_user(db, login_data.username, login_data.password)
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Неверное имя пользователя или пароль",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     token = service.create_auth_session(db, user.id)
