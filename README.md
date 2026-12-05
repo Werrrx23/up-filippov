@@ -40,6 +40,7 @@ up-filippov/
    uvicorn app.main:app --reload
    ```
    База данных `taskbox.db` создастся автоматически. Документация доступна по адресам:
+   * Browser: `http://localhost:8000/docs`
    * Swagger UI: `http://127.0.0:8000`
    * ReDoc: `http://127.0.0`
 
